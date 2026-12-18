@@ -8,9 +8,15 @@ privately and excluded from this release; none were edited to manufacture eviden
 ## Recorded execution
 
 Historical Cindermote records report real jailed Firecracker microVM execution
-on a Void Linux host. The agent-probe run verified guest, egress, cleanup and
-teardown witnesses but intentionally used an invalid provider key, leaving
-EVALUATION_INCOMPLETE. A live-provider agent ALLOW has not been demonstrated.
+on a Void Linux host. The initial agent-probe run (`job-605f1a346b11ec76`)
+verified guest, egress, cleanup and teardown witnesses using a deliberately
+invalid provider key, ending `PROVIDER_FAILURE` / `EVALUATION_INCOMPLETE`. An
+additional October 17 attempt (`job-7e6efcfa037136e5`) reused a live OpenAI
+credential that passed a separate direct check, passed all 24 preflight checks,
+and verified receipts, sealed evidence, and cleanup, yet its one guest request
+still ended `PROVIDER_FAILURE` / `EVALUATION_INCOMPLETE` with no reported
+tokens or tool proposals (see `docs/agent-probe/STAGE3_AUDIT_LEDGER.md`). A
+live-provider agent ALLOW has not been demonstrated.
 
 The browser profile recorded five controlled HTTPS cases: clean ALLOW, and DENY
 for POST, WebSocket, popup and unauthorized image-origin cases, with cleanup

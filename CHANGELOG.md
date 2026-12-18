@@ -45,20 +45,27 @@ imported them.
 - `agent_probe/_hpke_reference.py` and `agent_probe/_secretstream_reference.py`:
   byte-identical copies of `hpke.py` and `secretstream.py` that the "cross-validation"
   tests compared the real modules against.
+- `mcp_probe_suite.py`, `mcp_target.py`, and `semantic_loops.py` (with
+  `tests/test_semantic_and_mcp_probes.py`): unwired root stub modules that were
+  not called by any entry point.
 
 ### Added
 
 - A five-case supported-host browser gate pass and public example.org ALLOW,
   with complete telemetry and verified purge at exact source `6c9a091`.
-  Six gate artifacts retain five failed gates as well as success; the public
-  bundle includes 19 job receipts/evidence pairs, build logs and checksums.
+  Six gate artifacts retained five failed gates as well as success; the
+  historical private archive recorded 19 job receipts/evidence pairs, build
+  logs, and checksums (excluded from this source-only release; summarized in
+  [VALIDATION.md](VALIDATION.md)).
   Known browser security debt and local-only HMAC authentication remain explicit.
 
 - Controlled-fixture browser follow-up with four retained signed failures,
-  local HMAC/schema/reduction verification, public checksums, and clear
+  local HMAC/schema/reduction verification, checksums, and clear
   command-line instructions for creating and inspecting runs. A later
-  [browser hardening audit](VALIDATION.md) retains
-  subsequent failed attempts and records the final candidate's exact outcome.
+  historical private browser hardening audit (summarized in
+  [VALIDATION.md](VALIDATION.md); raw bundle excluded from this source-only
+  release) retained subsequent failed attempts and recorded the final gate's
+  exact outcome.
 - Bounded browser failure stage/code in signed receipts, without returning
   untrusted URL or page text.
 - `scripts/open-agent-probe-evidence.py`: the offline viewer for sealed guest
@@ -78,7 +85,7 @@ imported them.
   configuration (ruff, mypy, coverage).
 - CI: Python 3.11, 3.12 and 3.13 matrix, a lint-and-types job, a coverage gate, and a
   manual `supported-host.yml` workflow for a self-hosted KVM runner (not yet run).
-- CodeQL on pushes, pull requests and a weekly schedule; weekly Dependabot checks
+- Manual CodeQL workflow (`workflow_dispatch`); weekly Dependabot checks
   for Python and GitHub Actions.
 - Tests: `test_agent_probe_guest.py` (the real in-guest agent against the real host
   control loop and broker, with a scripted provider), `test_crypto_vectors.py`

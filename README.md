@@ -1,8 +1,8 @@
 # CINDERmVM — Disposable MicroVM Containment
 
-Local release candidate derived from Cindermote source. This is not a published
-release. CINDERmVM is the public-facing name; the CLI, Python modules, policy
-identifiers and runtime paths still use `cindermote` for compatibility.
+Public source-only repository derived from Cindermote source. CINDERmVM is the
+public-facing name; the CLI, Python modules, policy identifiers and runtime paths
+still use `cindermote` for compatibility.
 See [release scope](RELEASE_SCOPE.md) and the [sanitized validation summary](VALIDATION.md).
 
 CINDERmVM is an experimental runtime for handling untrusted
@@ -40,10 +40,14 @@ receipt verification.
   no signal. `ALLOW` leaves the artifact on `HOLD`; it is never a safety verdict.
 - Receipts are HMAC-SHA256 signed with a host-local key. They prove integrity to
   whoever holds that key, not to a third party.
-- A jailed Firecracker agent run completed on the audited Void host with a
-  deliberately invalid provider key. Its guest, egress, and cleanup witnesses
-  verified, but the gate was `EVALUATION_INCOMPLETE`. A live-provider `ALLOW`
-  has never been demonstrated.
+- On the audited Void host, two jailed Firecracker agent runs completed: one
+  with a deliberately invalid provider key (guest, egress, and cleanup
+  witnesses verified) and an October 17 follow-up attempt using a live OpenAI
+  credential (verified receipts, complete sealed evidence, and verified
+  cleanup; no separate egress witness recorded — see
+  [Stage 3 audit ledger](docs/agent-probe/STAGE3_AUDIT_LEDGER.md)).
+  Both ended `PROVIDER_FAILURE` / `EVALUATION_INCOMPLETE` with no reported
+  tokens or tool proposals. A live-provider `ALLOW` has never been demonstrated.
 
 ## Current status
 
@@ -57,10 +61,10 @@ receipt verification.
 | Capability broker and collapse mesh | Reference models only; **not wired to any entry point** | `tests/test_vertical_spine.py` 06, `tests/test_cindermote_spine.py`, [FIELD_ATLAS](docs/FIELD_ATLAS.md) |
 | Declared registries (seams, capabilities, cues, components) | Checked against the tree by `cindermote kernel-laws` | `tests/test_kernel_laws.py` |
 | Host-native MCP execution (init, `tools/list`, `tools/call`, vertical run) | **Disabled in this baseline**; calls raise `HostNativeExecutionDisabled` | `tests/test_vertical_spine.py` 01–05 |
-| Supported-host KVM agent-probe | On Void `6.18.57_1`, root preflight passed all 24 checks and one jailed run completed with guest, egress, and cleanup witnesses verified. The invalid provider key kept the gate incomplete. | [Validation record](VALIDATION.md), [audit](VALIDATION.md), [published evidence](VALIDATION.md) |
-| Browser-profile KVM | Five controlled HTTPS cases passed on Void `6.18.57_1`: clean `ALLOW`; POST, WebSocket, popup, and unauthorized image-origin `DENY`. All four streams completed, purge verified, and shared fixture counters stayed zero. Exact audited source: `6c9a091`. This is bounded operational proof, with known browser security debt below. | [Browser gate audit](VALIDATION.md), [success and failure evidence](VALIDATION.md) |
-| Live-provider agent `ALLOW` | **Not demonstrated** | The supported-host run intentionally used an invalid provider key. |
-| Legacy namespace profile (`mote/detonate.py`) and Cinder Incident Gate | Deprecated; snapshot startup was repaired and six hostile probes completed with `DENY`, signed receipts, and verified cleanup on the audited host. Incomplete observation fails closed; root runs require real cgroup v2. | [Regression tests](tests/test_incident_gate.py), [audit](VALIDATION.md), [deprecation](docs/legacy-deprecation.md) |
+| Supported-host KVM agent-probe | On Void `6.18.57_1`, root preflight passed all 24 checks and two jailed runs completed: an invalid-key run (guest, egress, and cleanup witnesses verified) and an October 17 live-credential attempt (verified receipts, complete sealed evidence, and verified cleanup; no separate egress witness recorded). Both ended `PROVIDER_FAILURE` / `EVALUATION_INCOMPLETE`. | [Stage 3 audit ledger](docs/agent-probe/STAGE3_AUDIT_LEDGER.md), [historical summary](VALIDATION.md) |
+| Browser-profile KVM | Five controlled HTTPS cases passed on Void `6.18.57_1`: clean `ALLOW`; POST, WebSocket, popup, and unauthorized image-origin `DENY`. All four streams completed, purge verified, and shared fixture counters stayed zero. Exact audited source: `6c9a091`. This is bounded operational proof, with known browser security debt below. | [Historical summary](VALIDATION.md) (original private evidence excluded) |
+| Live-provider agent `ALLOW` | **Not demonstrated** | Both the invalid-key run and the October 17 live-key attempt ended `PROVIDER_FAILURE` / `EVALUATION_INCOMPLETE` ([audit ledger](docs/agent-probe/STAGE3_AUDIT_LEDGER.md)). |
+| Legacy namespace profile (`mote/detonate.py`) and Cinder Incident Gate | Deprecated; snapshot startup was repaired and six hostile probes completed with `DENY`, signed receipts, and verified cleanup on the audited host. Incomplete observation fails closed; root runs require real cgroup v2. | [Regression tests](tests/test_incident_gate.py), [historical summary](VALIDATION.md), [deprecation](docs/legacy-deprecation.md) |
 
 ## Design invariants
 
@@ -81,7 +85,7 @@ which ones are exercised today.
 
 ## Repair and evidence
 
-The [1.0.0 validation](VALIDATION.md)
+Historical 1.0.0 validation (high-level outcomes in [VALIDATION.md](VALIDATION.md))
 reproduced eight Incident Gate failures: the host-built snapshot interpreter
 could not start, yet missing observations could reduce to a clean verdict.
 PR #1 (historical private record) requires explicit
@@ -92,8 +96,10 @@ PR #2 (historical private record) repairs snapshot SONAME
 and stdlib placement, multi-stage hostile-probe detection, and the Firecracker
 boot chain. Mount-inspection failures remain not-ready; both RAM mounts must
 prove `noswap`. The locally built rootfs is pinned with its build receipt.
-The historical supported-host run booted a real microVM and verified cleanup;
-a dummy provider key produced `PROVIDER_FAILURE` / `EVALUATION_INCOMPLETE`.
+The historical supported-host runs booted real microVMs and verified cleanup;
+both a dummy-key run and an October 17 live-key attempt produced
+`PROVIDER_FAILURE` / `EVALUATION_INCOMPLETE` (see
+[Stage 3 audit ledger](docs/agent-probe/STAGE3_AUDIT_LEDGER.md)).
 That is execution evidence, not a live-provider ALLOW result.
 
 Later work on the unreleased tree (see [CHANGELOG.md](CHANGELOG.md)) removed
@@ -102,40 +108,44 @@ modules that claimed more than they did, made receipt verification total
 mount before the legacy runner reports cgroup limits, and made the doctrine
 registries and `kernel-laws` check real rather than self-fulfilling.
 
-The [2026-10-16 audit](VALIDATION.md) fixed a
+The historical 2026-10-16 audit fixed a
 Void snapshot loader failure, bounded archive links, corrected containment
 failure labels, repaired job-image formatting permissions and the isolated
 egress worker's interpreter selection, and updated the browser gate to read
 current v2 evidence. CI now pins official Actions and direct tooling, avoids
 persisting checkout credentials, and adds Dependabot and CodeQL workflows.
-The [published evidence bundle](VALIDATION.md)
-contains signed agent receipts and road traces for two failures and the
+The historical private evidence bundle (excluded from this source-only tree;
+see [VALIDATION.md](VALIDATION.md) for high-level outcomes)
+recorded signed agent receipts and road traces for two failures and the
 completed run, browser smoke evidence, legacy verifier outputs, and the full
 portable test summary. The encrypted guest evidence and the host-specific
-archive remain local; public HMAC receipts cannot be independently
+archive remain local; HMAC receipts cannot be independently
 authenticated without the host's private observer key.
 
-The [earlier browser follow-up](VALIDATION.md)
-retained four failed startup/observation attempts. The
-[new browser audit](VALIDATION.md) retains five more
+An earlier private browser follow-up
+retained four failed startup/observation attempts, and the subsequent
+private browser audit retained five more
 failed gates, including missed WebSocket signals, an upgrade staging failure,
-and a detected popup whose request still reached the fixture. Those failures
-remain published after the repairs.
+and a detected popup whose request still reached the fixture. Those historical
+failures remain recorded in the private audit archive.
 
 The final five-case gate passed at source `6c9a091` using Firecracker/jailer
 `1.17.0`, guest Linux `6.1.188`, and signed Debian Chromium headless shell
 `155.0.8059.79-1~deb12u1`. Two fresh builds reproduced both the final image and
-its build receipt. The [proof bundle](VALIDATION.md)
-contains the signed gate/case artifacts, local verification results, build
+its build receipt. The historical private proof bundle (excluded from this
+source-only release and summarized in [VALIDATION.md](VALIDATION.md))
+recorded the signed gate/case artifacts, local verification results, build
 receipts, retained failures, test results, and a checksum index. HMAC verification
 remains local to the observer-key holder; this is not external attestation.
 
 Follow the [regression tests](tests/test_incident_gate.py),
 [runner failure tests](tests/test_agent_probe_runner.py),
 [mount-proof tests](tests/firecracker/test_firecracker_runtime.py),
-[CI workflow](.github/workflows/ci.yml), and [validation record](VALIDATION.md).
+[CI workflow](.github/workflows/ci.yml), and the [sanitized validation summary](VALIDATION.md).
 Hosted CI checks portable behavior and the root job-image contract; it does
-not establish supported-host KVM execution. The agent host run covered local commit `0526265`; the final browser gate
+not establish supported-host KVM execution. The invalid-key agent host run
+covered local commit `0526265` (the October 17 live-credential attempt did not
+record a separate commit hash in the ledger); the final browser gate
 covered `6c9a091`. Later documentation, evidence, or merge commits are not
 themselves fresh host runs. A new release needs its own claim boundary.
 
@@ -145,22 +155,28 @@ themselves fresh host runs. A new release needs its own claim boundary.
   Chromium headless shell `155.0.8059.79-1~deb12u1`, but
   [Debian lists open advisories fixed upstream in 155.0.8059.84](https://security-tracker.debian.org/tracker/source-package/chromium).
   It is not cleared for hostile production browsing. The guest kernel is
-  `6.1.188`; comprehensive kernel CVE clearance is also unproven. See the
-  [runtime review](VALIDATION.md).
+  `6.1.188`; comprehensive kernel CVE clearance is also unproven. See
+  [UNRESOLVED_RISKS.md](docs/UNRESOLVED_RISKS.md).
 - **Agent supported-host proof is bounded.** Root preflight and jailed execution
-  passed on one Void host for local audit commit `0526265`. The public bundle
-  contains receipts and hashes, while the private HMAC key and encrypted guest
-  evidence stay on that host. A later main commit or release is not itself a
-  fresh supported-host run.
+  passed on one Void host for local audit commit `0526265` and an October 17
+  follow-up attempt ([Stage 3 audit ledger](docs/agent-probe/STAGE3_AUDIT_LEDGER.md)).
+  Historical receipts, the private HMAC key, and encrypted guest evidence are
+  excluded from this source-only release. A later main commit or release is not
+  itself a fresh supported-host run.
 - **Browser proof covers five controlled fixtures.** It ends at a frozen load
   snapshot and does not cover delayed behavior, WebRTC, every native transport,
   or general detection efficacy. Document fulfillment preserves decoded body
   bytes, with a 4 MiB/request-budget cap; empty, oversized, or unavailable
   bodies fail closed. Transport and streaming behavior are changed. `ALLOW`
-  is never a safety verdict. See the [audit limits](VALIDATION.md).
-- **Live-provider ALLOW is unverified.** No live credential was used in the
-  recorded supported-host run. A successful ALLOW outcome is not guaranteed
-  by supplying a credential; it must be executed and verified.
+  is never a safety verdict. See [UNRESOLVED_RISKS.md](docs/UNRESOLVED_RISKS.md)
+  and the [sanitized validation summary](VALIDATION.md).
+- **Live-provider ALLOW is unverified.** The initial supported-host run
+  (`job-605f1a346b11ec76`) intentionally used an invalid credential, and an
+  October 17 follow-up attempt (`job-7e6efcfa037136e5`) using a live OpenAI
+  credential still ended `PROVIDER_FAILURE` / `EVALUATION_INCOMPLETE` with no
+  reported tokens or tool proposals ([Stage 3 audit ledger](docs/agent-probe/STAGE3_AUDIT_LEDGER.md)).
+  A successful ALLOW outcome is not guaranteed by supplying a credential; it
+  must be executed and verified.
 - **Host admission is conditional.** GitHub-hosted runners skip legacy
   integration tests when sandbox admission fails. Such skips are not
   execution coverage. The legacy profile remains deprecated, and host-native
@@ -188,7 +204,7 @@ uses the pinned `requirements/ci-lint.txt` dependencies.
 
 ```bash
 # Verify import compilation
-python3 -m compileall -q .
+python3 -m compileall -q -x '/\.venv/' .
 
 # Full portable test suite with the coverage gate (CI also repeats the image contract as root)
 python3 -m pytest -q tests --cov --cov-report=term-missing:skip-covered
@@ -271,7 +287,7 @@ A sanitized historical summary and its limitations are in [VALIDATION.md](VALIDA
 Licensed under the **PolyForm Noncommercial License 1.0.0**. See `LICENSE` and
 `LICENSE.md`. Commercial use is not granted by that license; see
 `COMMERCIAL_LICENSE.md` for commercial licensing (Corey Jacobs,
-coresynth@gmail.com).
+hello@gtdataworks.com).
 
 Created by Corey Jacobs ([`cwwjacobs`](https://github.com/cwwjacobs)).
 See `NOTICE`.

@@ -10,9 +10,11 @@ deliberately invalid provider key: the guest made one model request, the
 provider refused it, and the run ended `PROVIDER_FAILURE` /
 `EVALUATION_INCOMPLETE`. It proposed no tools and reported no tokens, so it
 does not cover the broker loop, hard-trip cutoff, or token telemetry rows.
-See the [published evidence](../../VALIDATION.md).
+The original private evidence bundle is excluded from this source-only release;
+see the [sanitized validation summary](../../VALIDATION.md).
 
-An additional [October 17 live attempt](../../VALIDATION.md),
+An additional October 17 live-credential attempt (historical private record,
+summarized in [VALIDATION.md](../../VALIDATION.md)),
 `job-7e6efcfa037136e5`, reused a credential that passed a separate direct OpenAI
 check. All 24 root preflight checks passed, and the real VM produced verified
 receipts, complete sealed evidence, and verified cleanup. Its one guest request
@@ -31,7 +33,7 @@ therefore remain open.
 | Iterative broker loop | ordered proposal metadata, decisions, task completion | Implemented and unit tested |
 | Hard-trip cutoff | proxy revocation before trip response, no later model call | Implemented and component tested |
 | Exact evidence crypto | RFC 9180 wrap, libsodium SecretStream, final tag, private-key decryption | Implemented and unit tested |
-| Ciphertext before teardown | fsynced quarantine path timestamped before VMM teardown | Implemented; one host run (sealed evidence root verified; the public bundle does not show the fsync-before-teardown ordering) |
+| Ciphertext before teardown | fsynced quarantine path timestamped before VMM teardown | Implemented; one host run (sealed evidence root verified; the historical private bundle did not show the fsync-before-teardown ordering) |
 | Authentic receipt | envelope hash/HMAC verification before exit-code use | Implemented and unit tested |
 | Witness-derived telemetry | guest usage metrics plus proxy byte/connection counters | Implemented; provider token reporting required for ALLOW; not yet shown on a host |
 | External cleanup | worker/VMM reap, cgroup, netns, TAP, RAM jail removal | Reuses existing verified cleanup; one host run (`cleanup_status=VERIFIED`) |

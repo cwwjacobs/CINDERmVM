@@ -11,7 +11,7 @@
 The legacy Linux namespace execution profile (`chroot`, `seccomp`, `ptrace`, `cgroups v2`, capabilities drop) is officially **DEPRECATED**. 
 
 All future detonations should use Cindermote's Firecracker microVM profiles:
-- **`agent-probe v0`**: Bounded LLM/agent code execution with host broker gatekeeper.
+- **`agent-probe v0`**: Passive `skill.md` inspection inside Firecracker with a host broker gatekeeper (executable skills, MCP servers, and code targets are out of scope).
 - **`browser-probe`**: Passive Chromium/CDP inspection inside Firecracker.
 
 ---

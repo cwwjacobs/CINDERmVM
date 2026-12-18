@@ -22,9 +22,9 @@ networking for arbitrary artifacts.
 
 This installs and verifies:
 
-- Firecracker `1.16.1`;
+- Firecracker `1.17.0`;
 - the matching `jailer`;
-- the Firecracker CI Linux `6.1.155` guest kernel.
+- the Firecracker CI Linux `6.1.188` guest kernel.
 
 The expected release and binary hashes live in
 `policy/firecracker-assets.lock.json`. Runtime admission recomputes them; it
@@ -359,11 +359,14 @@ evidence reductions, zero forbidden-action counts, current preflight, and the
 absence of stale jobs. It does not re-contact the fixture.
 
 Execution requires KVM, TUN, writable cgroups, nested tmpfs device support,
-swap control, and the required Linux 6.18 host. A competition submission must not claim the
+swap control, and a host kernel that proves tmpfs `noswap` on the mounted
+runtime and jailer filesystems (Linux `6.18.x` is the target family; kernels
+outside `6.18.x` are admitted when `/proc/self/mounts` proves `noswap`, as
+checked in `mote/firecracker_runtime.py`). A competition submission must not claim the
 gate passed unless the direct gate exits zero, its newly written artifact
 records `"status": "PASS"`, and a separate `--verify-output` invocation exits
 zero immediately before submission. Reading `"status": "PASS"` alone is not
-sufficient. No other kernel family is admitted by the competition profile.
+sufficient.
 
 ## Agent-probe v0
 
