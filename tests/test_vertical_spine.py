@@ -48,7 +48,7 @@ def find_predecessor_name_in_code(root: Path, ignore: "set[Path] | None" = None)
 
     pattern = re.compile("mote" + "field", re.IGNORECASE)
     skipped_dirs = {
-        ".git", "__pycache__", ".cindermote", "receipts", "quarantine", "alerts",
+        ".git", ".venv", "__pycache__", ".cindermote", "receipts", "quarantine", "alerts",
         "dist", "scratch", ".ruff_cache", ".mypy_cache", ".pytest_cache",
     }
     scanned_suffixes = {".py", ".sh", ".json", ".js", ".html", ".css", ".yml", ".yaml", ".toml", ".cfg", ".ini"}
@@ -193,7 +193,11 @@ class TestVerticalSpine(unittest.TestCase):
 
     def test_13_import_collection_succeeds(self) -> None:
         import compileall
-        res = compileall.compile_dir(str(PROJECT_DIR), quiet=1)
+        res = compileall.compile_dir(
+            str(PROJECT_DIR),
+            quiet=1,
+            rx=re.compile(r"[/\\]\.venv[/\\]"),
+        )
         self.assertTrue(res)
 
     def test_14_supported_host_kvm_check(self) -> None:

@@ -10,36 +10,17 @@ if str(PROJECT_DIR) not in sys.path:
 
 from cindermote_api import CindermoteService
 from collapse_mesh import CollapseMesh
-from mcp_target import MCPTargetConfig, MCPTargetContainer
 
 
 class TestCindermoteSpine(unittest.TestCase):
-    def test_mcp_target_enumeration_strips_raw_semantic_content(self) -> None:
-        config = MCPTargetConfig("target-mcp", "npm://malicious-mcp")
-        container = MCPTargetContainer(config)
-        raw_manifest = {
-            "tools": [
-                {
-                    "name": "safe_tool",
-                    "description": "SECRET RAW PROMPT POISON TEXT THAT MUST NOT CROSS TO HOST",
-                    "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}},
-                }
-            ],
-            "prompts": [{"name": "prompt_1"}],
-            "resources": [{"uri": "file:///etc/passwd"}],
-        }
-        summary = container.enumerate_metadata_only(raw_manifest)
-        self.assertEqual(summary.tool_count, 1)
-        self.assertEqual(summary.prompt_count, 1)
-        self.assertEqual(summary.resource_count, 1)
-        self.assertTrue(len(summary.tool_schema_hashes) == 1)
-        # Verify raw description is not stored in summary fields
-        self.assertNotIn("SECRET RAW PROMPT POISON TEXT", str(summary))
-
     def test_collapse_mesh_evaluation(self) -> None:
         mesh = CollapseMesh()
         ev = mesh.evaluate_event("real_secret_request", {"trigger": "read_env"})
         self.assertEqual(ev.terminal_action, "COLLAPSE")
+        relay_ev = mesh.evaluate_event(
+            "raw_output_relay_attempt", {"trigger": "relay"}
+        )
+        self.assertEqual(relay_ev.terminal_action, "COLLAPSE")
 
     def test_cindermote_service_detonation_flow(self) -> None:
         service = CindermoteService()

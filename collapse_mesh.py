@@ -31,7 +31,7 @@ class CollapseMesh:
             "policy_mutation": "COLLAPSE",
             "unexpected_child_process": "COLLAPSE",
             "unexpected_listening_socket": "COLLAPSE",
-            "raw_output_relay_attempt": "DENY",
+            "raw_output_relay_attempt": "COLLAPSE",
             "cross_tenant_identifier": "COLLAPSE",
             "unknown_protocol_frame": "COLLAPSE",
             "telemetry_loss": "COLLAPSE",

@@ -17,17 +17,19 @@ the policy version makes an old receipt fail verification against the active
 policy; verification must use the exact policy from its run, not weaken that
 binding or rewrite the receipt.
 
-The two published October 16 Incident Gate runs (12 child receipts) used v1.3.
-Its exact bytes are preserved as
-[`hotcell-policy-v1.3.json`](../VALIDATION.md)
-beside the evidence, and included in that bundle's `SHA256SUMS`:
+The two historical October 16 Incident Gate runs (12 child receipts, retained
+privately outside this source-only tree) used v1.3. Its exact archived policy
+bytes are preserved in-tree as
+[`hotcell-policy-v1.3.json`](../tests/fixtures/policy-versioning/hotcell-policy-v1.3.json)
+and checked by `tests/fixtures/policy-versioning/SHA256SUMS`:
 
 - File SHA-256: `f4b635ec81370ab9892b5f7c1a765b80007265ecea4d7f14d6600e37ad370396`
 - Canonical policy SHA-256: `2bcf44a667a9dc7059b9cf0bf40bb3b981e9953b7f82b55e92d18c3930bb238b`
 
-Keep this archive unchanged. The [published verification commands](../VALIDATION.md)
-select it explicitly with `--policy`; the verifier still requires the original
-host's private observer key to authenticate the published HMAC signatures.
+Keep this archived policy unchanged. The
+[synthetic fixture verification commands](../tests/fixtures/policy-versioning/README.md)
+select it explicitly with `--policy` using a test-only key; verifying original
+historical receipts still requires the original host's private observer key.
 Portable tests instead use temporary copies re-signed with a test-only key and
 do not establish the original host's behavior or authenticate its HMACs.
 

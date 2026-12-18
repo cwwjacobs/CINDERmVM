@@ -2270,8 +2270,13 @@ def detonate(
         environment["CINDERMOTE_LAUNCH_GATE_FD"] = str(launch_gate_read)
         environment["CINDERMOTE_ADMISSION_FD"] = str(admission_read)
     namespace_script = PROJECT_DIR / "mote" / "namespace_setup.sh"
+    wrapper_command = (
+        ["/bin/sh", str(namespace_script)]
+        if namespace_script.is_file() and not os.access(namespace_script, os.X_OK)
+        else [str(namespace_script)]
+    )
     command = [
-        str(namespace_script),
+        *wrapper_command,
         sys.executable,
         str(THIS_FILE),
         "--sandbox-child",
